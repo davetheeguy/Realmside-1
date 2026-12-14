@@ -76,10 +76,6 @@ func _setup_input() -> void:
 	_add_button("attack", JOY_BUTTON_X)
 	_add_button("cast", JOY_BUTTON_Y)
 	_add_button("interact", JOY_BUTTON_B)
-	_add_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
-	_add_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
-	_add_button("move_left", JOY_BUTTON_DPAD_LEFT)
-	_add_button("move_right", JOY_BUTTON_DPAD_RIGHT)
 
 func _add_button(action: String, button: int) -> void:
 	if not InputMap.has_action(action):
@@ -88,24 +84,10 @@ func _add_button(action: String, button: int) -> void:
 	event.button_index = button
 	InputMap.action_add_event(action, event)
 
-func _add_axis(action: String, axis: int, direction: float) -> void:
-	var event := InputEventJoypadMotion.new()
-	event.axis = axis
-	event.axis_value = direction
-	InputMap.action_set_deadzone(action, 0.25)
-	InputMap.action_add_event(action, event)
-
 func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
-	if touch_left:
-		Input.action_press("move_left")
-	else:
-		Input.action_release("move_left")
-	if touch_right:
-		Input.action_press("move_right")
-	else:
-		Input.action_release("move_right")
+	player.touch_move_axis = (1.0 if touch_right else 0.0) - (1.0 if touch_left else 0.0)
 	if touch_attack:
 		Input.action_press("attack")
 	else:
