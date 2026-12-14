@@ -50,13 +50,13 @@ jobs:
 
       - name: Check and import Godot project
         run: |
-          set -o pipefail
-          godot --headless --editor --path . --quit 2>&1 | tee /tmp/godot-import.log
+          godot --headless --editor --path . --quit > /tmp/godot-import.log 2>&1
+          cat /tmp/godot-import.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-import.log; then
             echo 'Godot reported script errors; refusing to export a broken APK.'
             exit 1
           fi
-          
+
       - name: Export Android debug APK
         run: |
           mkdir -p build
