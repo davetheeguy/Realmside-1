@@ -11,6 +11,8 @@ var walk_phase := 0.0
 var health := 100
 var mana := 100
 var hurt_cooldown := 0.0
+@export_range(0.0, 0.5, 0.01) var controller_deadzone := 0.18
+var touch_move_axis := 0.0
 
 func _ready() -> void:
 	collision_layer = 1
@@ -23,10 +25,10 @@ func _ready() -> void:
 	add_child(collision)
 
 func _physics_process(delta: float) -> void:
-	var axis := Input.get_axis("move_left", "move_right")
-	if absf(axis) > 0.12:
+	var axis := _get_horizontal_input()
+	if absf(axis) > 0.001:
 		facing = 1 if axis > 0.0 else -1
-		velocity.x = move_toward(velocity.x, axis * move_speed, move_speed * 8.0 * delta)
+		velocity.x = move_toward(velocity.x, axis * move_speed, move_speed * 10.0 * delta)
 		walk_phase += delta * 10.0
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * 9.0 * delta)
@@ -45,6 +47,30 @@ func _physics_process(delta: float) -> void:
 	hurt_cooldown = maxf(0.0, hurt_cooldown - delta)
 	move_and_slide()
 	queue_redraw()
+
+
+func _get_horizontal_input() -> float:
+	# Keyboard and on-screen controls remain digital; controller stick remains analog.
+	var keyboard_axis := Input.get_axis("move_left", "move_right")
+	var controller_axis := 0.0
+	for device in Input.get_connected_joypads():
+		var raw_axis := Input.get_joy_axis(device, JOY_AXIS_LEFT_X)
+		var magnitude := absf(raw_axis)
+		if magnitude > controller_deadzone:
+			var remapped := (magnitude - controller_deadzone) / (1.0 - controller_deadzone)
+			var analog_value := signf(raw_axis) * clampf(remapped, 0.0, 1.0)
+			if absf(analog_value) > absf(controller_axis):
+				controller_axis = analog_value
+		# Poll the D-pad directly so it does not depend on axis-event mapping.
+		var dpad_left := Input.is_joy_button_pressed(device, JOY_BUTTON_DPAD_LEFT)
+		var dpad_right := Input.is_joy_button_pressed(device, JOY_BUTTON_DPAD_RIGHT)
+		if dpad_left != dpad_right:
+			controller_axis = -1.0 if dpad_left else 1.0
+	if absf(touch_move_axis) > absf(keyboard_axis):
+		keyboard_axis = touch_move_axis
+	if absf(controller_axis) > absf(keyboard_axis):
+		keyboard_axis = controller_axis
+	return clampf(keyboard_axis, -1.0, 1.0)
 
 func take_damage(amount: int) -> void:
 	if hurt_cooldown > 0.0:
