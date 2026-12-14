@@ -194,37 +194,33 @@ func _draw() -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var left := maxf(0.0, player.position.x - 720.0)
 	var right := left + 1440.0
-	var sky_colors := [Color("#8bb5c8"), Color("#4b5368"), Color("#e1a66c"), Color("#718da7")]
-	draw_rect(Rect2(left, 0, 1440, 720), sky_colors[zone_index])
-	for layer in range(3):
-		var parallax := left * (0.10 + layer * 0.09)
-		var colors := [Color("#6e9a9a"), Color("#527b78"), Color("#355b56")]
-		var points := PackedVector2Array([Vector2(left - 100, 420 + layer * 45)])
-		for x in range(int(left) - 100, int(right) + 100, 100):
-			points.append(Vector2(x, 350 + layer * 55 + sin((x + parallax) * 0.006 + layer) * (35 + layer * 9)))
-		points.append(Vector2(right + 100, 600))
-		points.append(Vector2(left - 100, 600))
-		draw_colored_polygon(points, colors[layer])
-	for i in range(8):
-		var cx := left + fposmod(i * 205.0 - t * (8.0 + i), 1450.0) - 80.0
-		var cy := 90.0 + (i % 3) * 55.0
-		draw_circle(Vector2(cx, cy), 25, Color(1, 1, 1, 0.16))
-		draw_circle(Vector2(cx + 25, cy - 7), 32, Color(1, 1, 1, 0.13))
-	draw_rect(Rect2(left - 100, GROUND, 1640, 180), Color("#263d32"))
-	draw_rect(Rect2(left - 100, GROUND, 1640, 12), Color("#71935b"))
-	for i in range(75):
-		var gx := left + fposmod(i * 73.0, 1300.0)
-		var sway := sin(t * 1.7 + i) * 4.0
-		draw_line(Vector2(gx, GROUND + 4), Vector2(gx + sway, GROUND - 8 - (i % 5) * 2), Color("#9dbb73"), 2)
-	for i in range(10):
-		var tx := left + fposmod(i * 210.0, 1450.0) - 40.0
-		var ty := 385.0 + (i % 3) * 24
-		draw_rect(Rect2(tx - 8, ty, 16, 115), Color("#49392f"))
-		var sway := sin(t * 1.2 + i) * 3.0
-		draw_circle(Vector2(tx + sway, ty - 22), 43, Color("#294f43"))
-		draw_circle(Vector2(tx - 25 + sway, ty - 5), 30, Color("#37644a"))
-		draw_circle(Vector2(tx + 26 + sway, ty - 2), 32, Color("#315941"))
-	for i in range(22):
-		var px := left + fposmod(i * 61.0 + sin(t + i) * 24.0, 1280.0)
-		var py := 160.0 + fposmod(i * 47.0 + t * (9 + i % 3), 390.0)
-		draw_circle(Vector2(px, py), 2.0, Color(1.0, 0.88, 0.55, 0.42))
+	var backgrounds := [
+		"res://assets/reference/goldshire_reference.webp",
+		"res://assets/reference/duskwood_concept_reference.webp",
+		"res://assets/reference/tanaris_concept_reference.webp",
+		"res://assets/reference/northrend_concept_reference.webp"
+	]
+	var background := load(backgrounds[zone_index]) as Texture2D
+	if background != null:
+		var image_size := background.get_size()
+		if zone_index == 0:
+			# Goldshire is a wide landscape reference; preserve its proportions and crop to the play view.
+			var source_height := image_size.x * 0.5625
+			var source_y := maxf(0.0, (image_size.y - source_height) * 0.42)
+			draw_texture_rect_region(background, Rect2(left, 0, 1440, 720), Rect2(0, source_y, image_size.x, minf(source_height, image_size.y - source_y)), false)
+		else:
+			# The regional references are portrait concept plates. Use their upper environmental
+			# artwork as a temporary scenic backdrop; these are not treated as gameplay sprites.
+			var source_height := image_size.y * 0.58
+			draw_texture_rect_region(background, Rect2(left, 0, 1440, 720), Rect2(0, 0, image_size.x, source_height), false)
+	else:
+		var sky_colors := [Color("#8bb5c8"), Color("#4b5368"), Color("#e1a66c"), Color("#718da7")]
+		draw_rect(Rect2(left, 0, 1440, 720), sky_colors[zone_index])
+	# Gentle atmospheric lighting and drifting motes above the reference artwork.
+	for i in range(18):
+		var px := left + fposmod(i * 79.0 + sin(t * 0.7 + i) * 24.0, 1440.0)
+		var py := 80.0 + fposmod(i * 53.0 + t * (7.0 + i % 3), 430.0)
+		draw_circle(Vector2(px, py), 2.0 + (i % 2), Color(1.0, 0.9, 0.66, 0.38))
+	# A restrained foreground strip keeps the player grounded while the concept art is used.
+	draw_rect(Rect2(left, GROUND, 1440, 180), Color(0.07, 0.10, 0.09, 0.52))
+	draw_line(Vector2(left, GROUND), Vector2(right, GROUND), Color("#b6a77a"), 3.0)
