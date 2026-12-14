@@ -207,12 +207,12 @@ func _draw() -> void:
 			# Goldshire is a wide landscape reference; preserve its proportions and crop to the play view.
 			var source_height := image_size.x * 0.5625
 			var source_y := maxf(0.0, (image_size.y - source_height) * 0.42)
-			draw_texture_rect_region(background, Rect2(left, 0, 1440, 720), Rect2(0, source_y, image_size.x, minf(source_height, image_size.y - source_y)), false)
+			draw_texture_rect_region(background, Rect2(left, 0, 1440, 720), Rect2(0, source_y, image_size.x, minf(source_height, image_size.y - source_y)), Color.WHITE)
 		else:
 			# The regional references are portrait concept plates. Use their upper environmental
 			# artwork as a temporary scenic backdrop; these are not treated as gameplay sprites.
 			var source_height := image_size.y * 0.58
-			draw_texture_rect_region(background, Rect2(left, 0, 1440, 720), Rect2(0, 0, image_size.x, source_height), false)
+			draw_texture_rect_region(background, Rect2(left, 0, 1440, 720), Rect2(0, 0, image_size.x, source_height), Color.WHITE)
 	else:
 		var sky_colors := [Color("#8bb5c8"), Color("#4b5368"), Color("#e1a66c"), Color("#718da7")]
 		draw_rect(Rect2(left, 0, 1440, 720), sky_colors[zone_index])
