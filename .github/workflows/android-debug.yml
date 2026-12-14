@@ -20,14 +20,20 @@ jobs:
         with:
           lfs: true
 
-      - name: Extract uploaded RealmSide art references
+      - name: Extract uploaded RealmSide art references and production assets
         run: |
           mkdir -p assets/reference
           unzip -o RealmSide_Art_Asset_Pack.zip -d .
+          unzip -o RealmSide_Production_Art_Pack.zip -d /tmp/realmside-production-art
+          mkdir -p assets
+          cp -a /tmp/realmside-production-art/RealmSide_Production_Art/assets/. assets/
           test -s assets/reference/goldshire_reference.webp
-          test -s assets/reference/duskwood_concept_reference.webp
-          test -s assets/reference/tanaris_concept_reference.webp
-          test -s assets/reference/northrend_concept_reference.webp
+          test -s assets/worlds/goldshire/background/reference.webp
+          test -s assets/worlds/duskwood/background/reference.webp
+          test -s assets/worlds/tanaris/background/reference.webp
+          test -s assets/worlds/northrend/background/reference.webp
+          test -s assets/characters/player/mage/player_frames.tres
+          test -s assets/characters/player/mage/idle_01.png
 
       - name: Install Java, Android SDK packages and Godot export templates
         run: |
@@ -54,6 +60,15 @@ jobs:
           cat /tmp/godot-import.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-import.log; then
             echo 'Godot reported script errors; refusing to export a broken APK.'
+            exit 1
+          fi
+
+      - name: Check runtime startup
+        run: |
+          godot --headless --path . --quit-after 5 > /tmp/godot-runtime.log 2>&1
+          cat /tmp/godot-runtime.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|ERROR: Failed loading resource' /tmp/godot-runtime.log; then
+            echo 'Godot reported runtime errors; refusing to export a broken APK.'
             exit 1
           fi
 
