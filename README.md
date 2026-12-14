@@ -1,11 +1,14 @@
 # RealmSide
-A Godot 4 2D side-scrolling fantasy RPG targeting Android landscape mode.
 
-## Status
-This is an early prototype foundation, not a finished game or APK. It currently includes procedural placeholder scenery, a basic player, rudimentary enemy combat, touch controls, four zone labels, respawning, XP, gold and a rare-boss timer.
+Godot 4 2D fantasy RPG prototype targeting Android landscape.
 
-## Planned content still outstanding
-The original Goldshire and three-biome artwork; proper character and enemy sprite sheets; NPCs and quests; complete equipment, inventory and six-piece set bonuses; herbs and potions; saving/loading; audio; controller testing; balance; and a verified Android export.
+## Current engineering update
+The prototype foundation now uses physics-based CharacterBody2D player and enemy actors, a StaticBody2D ground collider, a smoothing Camera2D following the player, enemy pursuit and contact attacks, and a fixed-screen HUD.
 
 ## Controls
-Keyboard: A/D or arrows to move, Space to jump, J to attack, K to cast. Android: on-screen touch buttons.
+- Xbox controller: left stick or D-pad to move, A to jump, X to attack, Y to cast, B reserved for interact.
+- Keyboard: A/D or arrows to move, Space/W/Up to jump, J/Z to attack, K to cast.
+- Android: on-screen touch zones for left, right, cast and attack.
+
+## Still not complete
+The original Goldshire and three-biome reference artwork has not yet been added to this repository. The current visuals remain temporary procedural placeholders. Character sprite sheets, animation assets, NPCs, quests, full inventory and loot systems, crafting, saving/loading, audio, and device testing remain outstanding. A successful APK export alone does not verify gameplay; the next build must be tested on the target Android tablet.
