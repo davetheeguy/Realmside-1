@@ -16,7 +16,7 @@ func take_damage(amount: int) -> void:
 	if health <= 0: defeated.emit(self)
 func _draw() -> void:
 	var bob := sin(phase)*3.0
-	var body_color := [Color("#63804c"),Color("#5b465e"),Color("#a16c42"),Color("#9aa9b9")][zone]
+	var body_color: Color = [Color("#63804c"),Color("#5b465e"),Color("#a16c42"),Color("#9aa9b9")][zone]
 	if is_boss: body_color = Color("#8f3448")
 	draw_circle(Vector2.ZERO,22,Color(0,0,0,0.22))
 	draw_colored_polygon(PackedVector2Array([Vector2(-16,-18+bob),Vector2(15,-18+bob),Vector2(21,10),Vector2(-20,10)]),body_color)
