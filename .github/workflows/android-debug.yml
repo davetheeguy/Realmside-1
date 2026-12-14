@@ -20,6 +20,15 @@ jobs:
         with:
           lfs: true
 
+      - name: Extract uploaded RealmSide art references
+        run: |
+          mkdir -p assets/reference
+          unzip -o RealmSide_Art_Asset_Pack.zip -d .
+          test -s assets/reference/goldshire_reference.webp
+          test -s assets/reference/duskwood_concept_reference.webp
+          test -s assets/reference/tanaris_concept_reference.webp
+          test -s assets/reference/northrend_concept_reference.webp
+
       - name: Install Java, Android SDK packages and Godot export templates
         run: |
           apt-get update
