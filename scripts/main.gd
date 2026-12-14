@@ -37,7 +37,7 @@ func _ready() -> void:
 	camera.limit_top = 0
 	camera.limit_bottom = 720
 	camera.limit_right = 20000
-	camera.position = Vector2.ZERO
+	camera.position = Vector2(0, -143)
 	player.add_child(camera)
 	camera.make_current()
 	hud = load("res://scripts/hud.gd").new()
@@ -81,18 +81,18 @@ func _setup_input() -> void:
 	_add_button("move_left", JOY_BUTTON_DPAD_LEFT)
 	_add_button("move_right", JOY_BUTTON_DPAD_RIGHT)
 
-func _add_button(action: String, button: JoyButton) -> void:
+func _add_button(action: String, button: int) -> void:
 	if not InputMap.has_action(action):
 		InputMap.add_action(action)
 	var event := InputEventJoypadButton.new()
 	event.button_index = button
 	InputMap.action_add_event(action, event)
 
-func _add_axis(action: String, axis: JoyAxis, direction: float) -> void:
+func _add_axis(action: String, axis: int, direction: float) -> void:
 	var event := InputEventJoypadMotion.new()
 	event.axis = axis
 	event.axis_value = direction
-	event.deadzone = 0.25
+	InputMap.action_set_deadzone(action, 0.25)
 	InputMap.action_add_event(action, event)
 
 func _process(delta: float) -> void:
