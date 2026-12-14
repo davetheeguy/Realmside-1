@@ -22,9 +22,11 @@ var touch_right := false
 var touch_attack := false
 var touch_cast := false
 var hud: Node
+var background_textures: Array[Texture2D] = []
 
 func _ready() -> void:
 	_setup_input()
+	_load_zone_backgrounds()
 	_create_ground()
 	player = PlayerScript.new()
 	player.position = Vector2(350, GROUND - 37)
@@ -190,37 +192,34 @@ func _set_message(value: String) -> void:
 	message = value
 	message_timer = 4.0
 
+func _load_zone_backgrounds() -> void:
+	var paths := [
+		"res://assets/worlds/goldshire/background/reference.webp",
+		"res://assets/worlds/duskwood/background/reference.webp",
+		"res://assets/worlds/tanaris/background/reference.webp",
+		"res://assets/worlds/northrend/background/reference.webp"
+	]
+	background_textures.clear()
+	for path in paths:
+		var texture := load(path) as Texture2D
+		background_textures.append(texture)
+
 func _draw() -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var left := maxf(0.0, player.position.x - 720.0)
 	var right := left + 1440.0
-	var backgrounds := [
-		"res://assets/reference/goldshire_reference.webp",
-		"res://assets/reference/duskwood_concept_reference.webp",
-		"res://assets/reference/tanaris_concept_reference.webp",
-		"res://assets/reference/northrend_concept_reference.webp"
-	]
-	var background := load(backgrounds[zone_index]) as Texture2D
-	if background != null:
-		var image_size := background.get_size()
-		if zone_index == 0:
-			# Goldshire is a wide landscape reference; preserve its proportions and crop to the play view.
-			var source_height := image_size.x * 0.5625
-			var source_y := maxf(0.0, (image_size.y - source_height) * 0.42)
-			draw_texture_rect_region(background, Rect2(left, 0, 1440, 720), Rect2(0, source_y, image_size.x, minf(source_height, image_size.y - source_y)), Color.WHITE)
-		else:
-			# The regional references are portrait concept plates. Use their upper environmental
-			# artwork as a temporary scenic backdrop; these are not treated as gameplay sprites.
-			var source_height := image_size.y * 0.58
-			draw_texture_rect_region(background, Rect2(left, 0, 1440, 720), Rect2(0, 0, image_size.x, source_height), Color.WHITE)
-	else:
-		var sky_colors := [Color("#8bb5c8"), Color("#4b5368"), Color("#e1a66c"), Color("#718da7")]
-		draw_rect(Rect2(left, 0, 1440, 720), sky_colors[zone_index])
-	# Gentle atmospheric lighting and drifting motes above the reference artwork.
-	for i in range(18):
+	# Always paint a region-colored sky first, so a missing texture can never expose a white screen.
+	var sky_colors := [Color("#8bb5c8"), Color("#4b5368"), Color("#e1a66c"), Color("#718da7")]
+	draw_rect(Rect2(left, 0, 1440, 720), sky_colors[zone_index])
+	if zone_index < background_textures.size():
+		var background := background_textures[zone_index]
+		if background != null:
+			draw_texture_rect(background, Rect2(left, 0, 1440, 720), false)
+	# Ambient motes add gentle movement without obscuring the environment art.
+	for i in range(24):
 		var px := left + fposmod(i * 79.0 + sin(t * 0.7 + i) * 24.0, 1440.0)
-		var py := 80.0 + fposmod(i * 53.0 + t * (7.0 + i % 3), 430.0)
-		draw_circle(Vector2(px, py), 2.0 + (i % 2), Color(1.0, 0.9, 0.66, 0.38))
-	# A restrained foreground strip keeps the player grounded while the concept art is used.
-	draw_rect(Rect2(left, GROUND, 1440, 180), Color(0.07, 0.10, 0.09, 0.52))
+		var py := 55.0 + fposmod(i * 53.0 + t * (7.0 + i % 3), 455.0)
+		draw_circle(Vector2(px, py), 1.5 + (i % 2), Color(1.0, 0.9, 0.66, 0.34))
+	# Ground remains a separate gameplay layer in front of the scenic background.
+	draw_rect(Rect2(left, GROUND, 1440, 180), Color(0.07, 0.10, 0.09, 0.42))
 	draw_line(Vector2(left, GROUND), Vector2(right, GROUND), Color("#b6a77a"), 3.0)
