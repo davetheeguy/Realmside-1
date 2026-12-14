@@ -13,6 +13,7 @@ var mana := 100
 var hurt_cooldown := 0.0
 @export_range(0.0, 0.5, 0.01) var controller_deadzone := 0.18
 var touch_move_axis := 0.0
+var animated_sprite: AnimatedSprite2D
 
 func _ready() -> void:
 	collision_layer = 1
@@ -23,6 +24,18 @@ func _ready() -> void:
 	capsule.height = 74.0
 	collision.shape = capsule
 	add_child(collision)
+
+	# Load the hand-prepared production mage frames from the uploaded art pack.
+	var sprite_frames := load("res://assets/characters/player/mage/player_frames.tres") as SpriteFrames
+	if sprite_frames != null:
+		animated_sprite = AnimatedSprite2D.new()
+		animated_sprite.name = "MageSprite"
+		animated_sprite.sprite_frames = sprite_frames
+		animated_sprite.position = Vector2(0, -10)
+		animated_sprite.scale = Vector2(0.38, 0.38)
+		animated_sprite.animation = "idle"
+		animated_sprite.play()
+		add_child(animated_sprite)
 
 func _physics_process(delta: float) -> void:
 	var axis := _get_horizontal_input()
@@ -46,8 +59,20 @@ func _physics_process(delta: float) -> void:
 	cast_time = maxf(0.0, cast_time - delta)
 	hurt_cooldown = maxf(0.0, hurt_cooldown - delta)
 	move_and_slide()
+	_update_animation()
 	queue_redraw()
 
+func _update_animation() -> void:
+	if animated_sprite == null:
+		return
+	animated_sprite.flip_h = facing < 0
+	var desired := "idle"
+	if cast_time > 0.0:
+		desired = "cast"
+	elif absf(velocity.x) > 12.0:
+		desired = "run" if absf(velocity.x) >= move_speed * 0.72 else "walk"
+	if animated_sprite.animation != desired:
+		animated_sprite.play(desired)
 
 func _get_horizontal_input() -> float:
 	# Keyboard and on-screen controls remain digital; controller stick remains analog.
@@ -61,7 +86,6 @@ func _get_horizontal_input() -> float:
 			var analog_value := signf(raw_axis) * clampf(remapped, 0.0, 1.0)
 			if absf(analog_value) > absf(controller_axis):
 				controller_axis = analog_value
-		# Poll the D-pad directly so it does not depend on axis-event mapping.
 		var dpad_left := Input.is_joy_button_pressed(device, JOY_BUTTON_DPAD_LEFT)
 		var dpad_right := Input.is_joy_button_pressed(device, JOY_BUTTON_DPAD_RIGHT)
 		if dpad_left != dpad_right:
@@ -79,6 +103,9 @@ func take_damage(amount: int) -> void:
 	hurt_cooldown = 0.65
 
 func _draw() -> void:
+	# Keep the old procedural drawing only as a fallback if the production frames fail to load.
+	if animated_sprite != null:
+		return
 	var bob := sin(walk_phase) * (2.5 if absf(velocity.x) > 8.0 else 0.8)
 	var wave := sin(Time.get_ticks_msec() * 0.004) * 5.0
 	var flip := float(facing)
